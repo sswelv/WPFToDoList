@@ -6,14 +6,14 @@ using System.Threading.Tasks;
 
 namespace WpfToDoList.Models;
 
-public enum TaskPriority
+public enum TaskPriority // перечисление приоритетов
 {
     Low = 0,
     Medium = 1,
     High = 2
 }
 
-public enum TodoStatus
+public enum TodoStatus // пересичление статусов
 {
     Planned = 0,
     InProgress = 1,

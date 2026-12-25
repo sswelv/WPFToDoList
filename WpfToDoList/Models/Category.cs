@@ -12,7 +12,7 @@ public class Category
 {
     public int Id { get; set; }
 
-    [Required]
+    [Required] // NOT NULL
     public string Name { get; set; } = string.Empty;
 
     public string ColorHex { get; set; } = "#3B82F6";
