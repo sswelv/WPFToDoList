@@ -17,7 +17,6 @@
         <conv:EnumToRussianConverter x:Key="EnumToRussian"/>
         <conv:NullOrEmptyToVisibilityConverter x:Key="NullOrEmptyToVisibility"/>
 
-        <!-- Кнопка левого меню -->
         <Style x:Key="NavButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#374151"/>
@@ -44,7 +43,6 @@
             </Setter>
         </Style>
 
-        <!-- Основная синяя кнопка -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="#2563EB"/>
             <Setter Property="Foreground" Value="White"/>
@@ -69,7 +67,6 @@
             </Setter>
         </Style>
 
-        <!-- Второстепенная серая кнопка -->
         <Style x:Key="SecondaryButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="#F3F4F6"/>
             <Setter Property="Foreground" Value="#374151"/>

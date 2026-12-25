@@ -12,7 +12,7 @@ namespace WpfToDoList.Tests;
 
 public class TodoAppTests
 {
-    // 1. Проверка вычисляемого свойства IsCompleted
+    // Проверка вычисляемого свойства IsCompleted
     [Theory]
     [InlineData(TodoStatus.Completed, true)]
     [InlineData(TodoStatus.Planned, false)]
@@ -25,7 +25,7 @@ public class TodoAppTests
         Assert.Equal(expected, task.IsCompleted);
     }
 
-    // 2. Проверка значений по умолчанию у новой категории
+    // Проверка значений по умолчанию у новой категории
     [Fact]
     public void Category_DefaultValues_AreInitializedCorrectly()
     {
@@ -36,7 +36,7 @@ public class TodoAppTests
         Assert.Empty(category.Tasks);
     }
 
-    // 3. Проверка перевода приоритетов и статусов на русский язык
+    // Проверка перевода приоритетов и статусов на русский язык
     [Theory]
     [InlineData(TaskPriority.Low, "Низкий")]
     [InlineData(TaskPriority.Medium, "Средний")]
@@ -52,7 +52,7 @@ public class TodoAppTests
         Assert.Equal(expected, result);
     }
 
-    // 4. Проверка подсветки просроченной задачи (должен быть светло-красный фон)
+    // Проверка подсветки просроченной задачи (должен быть светло-красный фон)
     [Fact]
     public void DeadlineToBrushConverter_OverdueTask_ReturnsRedTint()
     {
@@ -70,7 +70,7 @@ public class TodoAppTests
         Assert.Equal(Color.FromRgb(254, 242, 242), brush!.Color);
     }
 
-    // 5. Проверка подсветки срочной задачи (меньше 24 часов -> светло-жёлтый фон)
+    // Проверка подсветки срочной задачи (меньше 24 часов -> светло-жёлтый фон)
     [Fact]
     public void DeadlineToBrushConverter_DueWithin24Hours_ReturnsYellowTint()
     {
@@ -88,6 +88,7 @@ public class TodoAppTests
         Assert.Equal(Color.FromRgb(254, 252, 232), brush!.Color);
     }
 
+    // Проверка, что выполненная просроченная задача НЕ подсвечивается красным
     [Fact]
     public void DeadlineToBrushConverter_CompletedOverdueTask_ReturnsWhite()
     {
@@ -104,6 +105,7 @@ public class TodoAppTests
         Assert.Equal(Brushes.White, brush);
     }
 
+    // Проверка скрытия пустых полей в карточке задачи
     [Theory]
     [InlineData(null, Visibility.Collapsed)]
     [InlineData("", Visibility.Collapsed)]
