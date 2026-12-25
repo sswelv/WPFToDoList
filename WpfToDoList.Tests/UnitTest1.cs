@@ -1,9 +1,12 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Drawing;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using WpfToDoList.Converters;
+using WpfToDoList.Data;
 using WpfToDoList.Models;
 using Xunit;
 using Color = System.Windows.Media.Color;
@@ -12,6 +15,17 @@ namespace WpfToDoList.Tests;
 
 public class TodoAppTests
 {
+    private static (AppDbContext Db, SqliteConnection Connection) CreateInMemoryDb ()
+    {
+        var connection = new SqliteConnection("DataSource=:memory:");
+        connection.Open();
+        var options = new DbContextOptionsBuilder<AppDbContext>
+            .UseSqlite(connection)
+            .Options;
+        var db = new AppDbContext(options);
+        db.Database.EnsureCreated();
+        return (db, connection);
+    }
     // Проверка вычисляемого с IsCompleted
     [Theory]
     [InlineData(TodoStatus.Completed, true)]
@@ -19,7 +33,7 @@ public class TodoAppTests
     [InlineData(TodoStatus.InProgress, false)]
     [InlineData(TodoStatus.Cancelled, false)]
     public void TaskItem_IsCompleted_ReturnsCorrectValue(TodoStatus status, bool expected)
-    {
+    { 
         var task = new TaskItem { Title = "Тестовая задача", Status = status };
 
         Assert.Equal(expected, task.IsCompleted);
@@ -118,5 +132,15 @@ public class TodoAppTests
         var result = converter.Convert(input!, typeof(Visibility), null!, CultureInfo.CurrentCulture);
 
         Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void Database_AddTaskWithCategory_SavesAndLoadsCorrectly()
+    {
+        var (db, conn) = CreateInMemoryDb();
+        using (conn) using (db)
+        {
+            var ca
+        }
     }
 }
