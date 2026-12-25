@@ -105,7 +105,6 @@ public class TodoAppTests
         Assert.Equal(Brushes.White, brush);
     }
 
-    // 7. Проверка скрытия пустых полей в карточке задачи
     [Theory]
     [InlineData(null, Visibility.Collapsed)]
     [InlineData("", Visibility.Collapsed)]
