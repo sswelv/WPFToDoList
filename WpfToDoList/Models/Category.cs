@@ -17,5 +17,5 @@ public class Category
 
     public string ColorHex { get; set; } = "#3B82F6";
 
-    public ICollection<TaskItem> Tasks { get; set; } = new List<TaskItem>();
+    public ICollection<TaskItem> Tasks { get; set; } = new List<TaskItem>(); 
 }

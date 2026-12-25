@@ -7,13 +7,13 @@ using global::WpfToDoList.Models;
 using Microsoft.EntityFrameworkCore;
 using System.IO;
 
-namespace WpfToDoList.Data;
+namespace WpfToDoList.Data; // база данных
 
 public class AppDbContext : DbContext
 {
     public static string DbPath => Path.Combine(AppContext.BaseDirectory, "todolist.db");
 
-    public DbSet<TaskItem> Tasks => Set<TaskItem>();
+    public DbSet<TaskItem> Tasks => Set<TaskItem>(); 
     public DbSet<Category> Categories => Set<Category>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../WpfToDoList.Tests/WpfToDoList.Tests.csproj" Id="3d65e9a1-323a-48f0-bc74-5a56cddb8e63" />
   <Project Path="WPFToDoList.csproj" />
 </Solution>

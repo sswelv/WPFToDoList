@@ -26,8 +26,8 @@ public class TaskItem
 
     public DateTime? CompletedAt { get; set; }
 
-    public int? CategoryId { get; set; }
+    public int? CategoryId { get; set; } // внешний ключ
     public Category? Category { get; set; }
 
-    public bool IsCompleted => Status == TodoStatus.Completed;
+    public bool IsCompleted => Status == TodoStatus.Completed; 
 }
