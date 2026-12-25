@@ -88,7 +88,6 @@ public class TodoAppTests
         Assert.Equal(Color.FromRgb(254, 252, 232), brush!.Color);
     }
 
-    // 6. Проверка, что выполненная просроченная задача НЕ подсвечивается красным
     [Fact]
     public void DeadlineToBrushConverter_CompletedOverdueTask_ReturnsWhite()
     {
