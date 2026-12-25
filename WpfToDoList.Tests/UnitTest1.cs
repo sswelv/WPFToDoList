@@ -12,7 +12,7 @@ namespace WpfToDoList.Tests;
 
 public class TodoAppTests
 {
-    // Проверка вычисляемого свойства IsCompleted
+    // Проверка вычисляемого IsCompleted
     [Theory]
     [InlineData(TodoStatus.Completed, true)]
     [InlineData(TodoStatus.Planned, false)]
