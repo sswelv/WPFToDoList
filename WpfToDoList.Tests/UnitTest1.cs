@@ -64,7 +64,7 @@ public class TodoAppTests
             Deadline = DateTime.Now.AddDays(-1)
         };
 
-        var brush = converter.Convert(overdueTask, typeof(Brush), null!, CultureInfo.CurrentCulture) as SolidColorBrush;
+        var brush = converter.Convert(overdueTask, , null!, CultureInfo.CurrentCulture) as SolidColorBrush;
 
         Assert.NotNull(brush);
         Assert.Equal(Color.FromRgb(254, 242, 242), brush!.Color);
@@ -82,7 +82,7 @@ public class TodoAppTests
             Deadline = DateTime.Now.AddHours(5)
         };
 
-        var brush = converter.Convert(urgentTask, typeof(Brush), null!, CultureInfo.CurrentCulture) as SolidColorBrush;
+        var brush = converter., null!, CultureInfo.CurrentCulture) as SolidColorBrush;
 
         Assert.NotNull(brush);
         Assert.Equal(Color.FromRgb(254, 252, 232), brush!.Color);
@@ -100,7 +100,7 @@ public class TodoAppTests
             Deadline = DateTime.Now.AddDays(-5)
         };
 
-        var brush = converter.Convert(completedTask, typeof(Brush), null!, CultureInfo.CurrentCulture);
+        var brush = converter.Convert(completedTask, , null!, CultureInfo.CurrentCulture);
 
         Assert.Equal(Brushes.White, brush);
     }
@@ -115,7 +115,7 @@ public class TodoAppTests
     {
         var converter = new NullOrEmptyToVisibilityConverter();
 
-        var result = converter.Convert(input!, typeof(Visibility), null!, CultureInfo.CurrentCulture);
+        var result = converter.Convert(input!, typeof(Visibility),
 
         Assert.Equal(expected, result);
     }
