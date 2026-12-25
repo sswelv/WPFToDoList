@@ -19,7 +19,8 @@ public class TodoAppTests
     {
         var connection = new SqliteConnection("DataSource=:memory:");
         connection.Open();
-        var options = new DbContextOptionsBuilder<AppDbContext>
+
+        var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseSqlite(connection)
             .Options;
         var db = new AppDbContext(options);
@@ -140,7 +141,10 @@ public class TodoAppTests
         var (db, conn) = CreateInMemoryDb();
         using (conn) using (db)
         {
-            var ca
+            var categories = db.Categories.ToList();
+            Assert.Equal(4, categories.Count);
+            Assert.Contains(categories, c => c.Name == "Учебные проекты");
+            Assert.Contains(categories, c => c.Name == "Работа");
         }
     }
 }
