@@ -12,7 +12,7 @@ namespace WpfToDoList.Tests;
 
 public class TodoAppTests
 {
-    // Проверка вычисляемого IsCompleted
+    // Проверка вычисляемого с IsCompleted
     [Theory]
     [InlineData(TodoStatus.Completed, true)]
     [InlineData(TodoStatus.Planned, false)]
@@ -70,7 +70,7 @@ public class TodoAppTests
         Assert.Equal(Color.FromRgb(254, 242, 242), brush!.Color);
     }
 
-    // Проверка подсветки срочной задачи (меньше 24 часов -> светло-жёлтый фон)
+    // Проверка подсветки срочной задачи 
     [Fact]
     public void DeadlineToBrushConverter_DueWithin24Hours_ReturnsYellowTint()
     {
@@ -88,7 +88,7 @@ public class TodoAppTests
         Assert.Equal(Color.FromRgb(254, 252, 232), brush!.Color);
     }
 
-    // Проверка, что выполненная просроченная задача НЕ подсвечивается красным
+    // Проверка, что выполненная просроченная задача не подсвечивается красным
     [Fact]
     public void DeadlineToBrushConverter_CompletedOverdueTask_ReturnsWhite()
     {
