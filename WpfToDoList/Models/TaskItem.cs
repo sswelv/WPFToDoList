@@ -29,6 +29,5 @@ public class TaskItem
     public int? CategoryId { get; set; }
     public Category? Category { get; set; }
 
-    // Удобное свойство для привязки CheckBox в списке
     public bool IsCompleted => Status == TodoStatus.Completed;
 }

@@ -3,10 +3,10 @@
 Десктопное приложение для локального тайм-менеджмента и контроля дедлайнов, разработанное в рамках курсового проекта по дисциплине «Разработка программных модулей».
 
 ## Технологический стек
-- **Язык:** C# 12
-- **Платформа:** .NET 8 (WPF)
-- **Архитектура:** MVVM (`CommunityToolkit.Mvvm`)
-- **База данных:** SQLite + Entity Framework Core 8 (`Microsoft.EntityFrameworkCore.Sqlite 8.0.11`)
+- Язык: C# 12
+- Платформа: .NET 8 (WPF)
+- Архитектура: MVVM (`CommunityToolkit.Mvvm`)
+- База данных: SQLite + Entity Framework Core 8 (`Microsoft.EntityFrameworkCore.Sqlite 8.0.11`)
 
 ## Основной функционал
 - Полный CRUD для задач (название, описание, категория, приоритет, статус, дедлайн) с валидацией ввода.
@@ -22,10 +22,3 @@
 - `ViewModels/` — `MainViewModel` с командами и логикой фильтрации.
 - `Converters/` — конвертеры для подсветки дедлайнов, цветов категорий и локализации перечислений.
 - `MainWindow.xaml` — пользовательский интерфейс.
-
-## Сборка и запуск
-1. Установите **.NET 8 SDK** (или Visual Studio 2022 с рабочей нагрузкой «Разработка классических приложений .NET»).
-2. Клонируйте репозиторий:
-   ```bash
-   git clone [https://github.com/sswelv/WPFToDoList.git](https://github.com/sswelv/WPFToDoList.git)
-   cd WPFToDoList

@@ -15,8 +15,7 @@ public class Category
     [Required]
     public string Name { get; set; } = string.Empty;
 
-    // Цветовой маркер в формате HEX (например, #4CAF50)
-    public string ColorHex { get; set; } = "#2196F3";
+    public string ColorHex { get; set; } = "#3B82F6";
 
     public ICollection<TaskItem> Tasks { get; set; } = new List<TaskItem>();
 }

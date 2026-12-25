@@ -7,7 +7,6 @@ using WpfToDoList.Models;
 
 namespace WpfToDoList.Converters;
 
-// Мягкая подсветка фона карточки: просрочено -> светло-красный, < 24 ч -> светло-жёлтый
 public class DeadlineToBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -17,10 +16,10 @@ public class DeadlineToBrushConverter : IValueConverter
         {
             var now = DateTime.Now;
             if (task.Deadline.Value < now)
-                return new SolidColorBrush(Color.FromRgb(254, 242, 242)); // #FEF2F2
+                return new SolidColorBrush(Color.FromRgb(254, 242, 242)); // Просрочено
 
             if ((task.Deadline.Value - now).TotalHours <= 24)
-                return new SolidColorBrush(Color.FromRgb(254, 252, 232)); // #FEFCE8
+                return new SolidColorBrush(Color.FromRgb(254, 252, 232)); // Менее 24 часов
         }
         return Brushes.White;
     }
@@ -29,7 +28,6 @@ public class DeadlineToBrushConverter : IValueConverter
         => throw new NotImplementedException();
 }
 
-// Цвет рамки карточки для просроченных и срочных задач
 public class DeadlineToBorderBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -39,19 +37,18 @@ public class DeadlineToBorderBrushConverter : IValueConverter
         {
             var now = DateTime.Now;
             if (task.Deadline.Value < now)
-                return new SolidColorBrush(Color.FromRgb(252, 165, 165)); // #FCA5A5
+                return new SolidColorBrush(Color.FromRgb(252, 165, 165));
 
             if ((task.Deadline.Value - now).TotalHours <= 24)
-                return new SolidColorBrush(Color.FromRgb(253, 224, 71)); // #FDE047
+                return new SolidColorBrush(Color.FromRgb(253, 224, 71));
         }
-        return new SolidColorBrush(Color.FromRgb(229, 231, 235)); // #E5E7EB
+        return new SolidColorBrush(Color.FromRgb(229, 231, 235));
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         => throw new NotImplementedException();
 }
 
-// Цвет из HEX-строки (внутренний, пользователю HEX не показывается)
 public class HexToBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -71,16 +68,15 @@ public class HexToBrushConverter : IValueConverter
         => throw new NotImplementedException();
 }
 
-// Цвет бейджа приоритета
 public class PriorityToBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         return value switch
         {
-            TaskPriority.High => new SolidColorBrush(Color.FromRgb(220, 38, 38)),    // Красный
-            TaskPriority.Medium => new SolidColorBrush(Color.FromRgb(217, 119, 6)),  // Янтарный
-            TaskPriority.Low => new SolidColorBrush(Color.FromRgb(22, 163, 74)),     // Зелёный
+            TaskPriority.High => new SolidColorBrush(Color.FromRgb(220, 38, 38)),
+            TaskPriority.Medium => new SolidColorBrush(Color.FromRgb(217, 119, 6)),
+            TaskPriority.Low => new SolidColorBrush(Color.FromRgb(22, 163, 74)),
             _ => Brushes.Gray
         };
     }
@@ -89,7 +85,6 @@ public class PriorityToBrushConverter : IValueConverter
         => throw new NotImplementedException();
 }
 
-// Русские названия статусов и приоритетов
 public class EnumToRussianConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -111,7 +106,6 @@ public class EnumToRussianConverter : IValueConverter
         => throw new NotImplementedException();
 }
 
-// Скрытие пустых значений (например, если нет описания или дедлайна)
 public class NullOrEmptyToVisibilityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)

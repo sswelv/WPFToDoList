@@ -1,14 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Win32;
 using WpfToDoList.Data;
 using WpfToDoList.Models;
 
@@ -21,7 +18,6 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<TaskItem> FilteredTasks { get; } = new();
     public ObservableCollection<Category> Categories { get; } = new();
 
-    // Готовая красивая палитра цветов для категорий (без ручного ввода HEX)
     public List<string> ColorPalette { get; } = new()
     {
         "#3B82F6", // Синий
@@ -37,7 +33,6 @@ public partial class MainViewModel : ObservableObject
     };
 
     public Array Priorities => Enum.GetValues(typeof(TaskPriority));
-    public Array Statuses => Enum.GetValues(typeof(TodoStatus));
 
     public List<string> SortModes { get; } = new()
     {
@@ -60,9 +55,9 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _editTitle = string.Empty;
     [ObservableProperty] private string _editDescription = string.Empty;
     [ObservableProperty] private TaskPriority _editPriority = TaskPriority.Medium;
-    [ObservableProperty] private TodoStatus _editStatus = TodoStatus.Planned;
     [ObservableProperty] private DateTime? _editDeadline;
     [ObservableProperty] private Category? _editCategory;
+    [ObservableProperty] private string _editCategoryText = string.Empty;
     [ObservableProperty] private bool _isEditingExisting;
 
     // Управление категориями
@@ -74,6 +69,7 @@ public partial class MainViewModel : ObservableObject
     {
         InitializeDatabase();
         LoadData();
+        PrepareNewTask();
     }
 
     private void InitializeDatabase()
@@ -95,16 +91,26 @@ public partial class MainViewModel : ObservableObject
         try
         {
             using var db = new AppDbContext();
-            var cats = db.Categories.OrderBy(c => c.Name).ToList();
+
+            int? selectedFilterCatId = SelectedFilterCategory?.Id;
+
+            var cats = db.Categories.AsNoTracking().OrderBy(c => c.Name).ToList();
             Categories.Clear();
             foreach (var c in cats) Categories.Add(c);
 
-            _allTasks = db.Tasks.Include(t => t.Category).ToList();
+            if (selectedFilterCatId.HasValue)
+            {
+                SelectedFilterCategory = Categories.FirstOrDefault(c => c.Id == selectedFilterCatId.Value);
+                if (SelectedFilterCategory == null)
+                    CurrentHeader = SelectedFilterMode;
+            }
+
+            _allTasks = db.Tasks.AsNoTracking().Include(t => t.Category).ToList();
             ApplyFiltersAndSort();
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Не удалось загрузить данные:\n{ex.Message}",
+            MessageBox.Show($"Не удалось загрузить данные из базы:\n{ex.Message}",
                 "Ошибка БД", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -121,9 +127,9 @@ public partial class MainViewModel : ObservableObject
         EditTitle = value.Title;
         EditDescription = value.Description ?? string.Empty;
         EditPriority = value.Priority;
-        EditStatus = value.Status;
         EditDeadline = value.Deadline;
         EditCategory = Categories.FirstOrDefault(c => c.Id == value.CategoryId);
+        EditCategoryText = EditCategory?.Name ?? string.Empty;
     }
 
     partial void OnSelectedCategoryItemChanged(Category? value)
@@ -153,16 +159,10 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void OpenCategoriesView()
-    {
-        IsCategoriesView = true;
-    }
+    private void OpenCategoriesView() => IsCategoriesView = true;
 
     [RelayCommand]
-    private void CloseCategoriesView()
-    {
-        IsCategoriesView = false;
-    }
+    private void CloseCategoriesView() => IsCategoriesView = false;
 
     private void ApplyFiltersAndSort()
     {
@@ -214,9 +214,9 @@ public partial class MainViewModel : ObservableObject
         EditTitle = string.Empty;
         EditDescription = string.Empty;
         EditPriority = TaskPriority.Medium;
-        EditStatus = TodoStatus.Planned;
         EditDeadline = DateTime.Today.AddDays(1);
         EditCategory = SelectedFilterCategory ?? Categories.FirstOrDefault();
+        EditCategoryText = EditCategory?.Name ?? string.Empty;
     }
 
     [RelayCommand]
@@ -240,6 +240,35 @@ public partial class MainViewModel : ObservableObject
         try
         {
             using var db = new AppDbContext();
+
+            // Если пользователь ввёл новое название категории — создаём её в БД автоматически
+            int? resolvedCategoryId = null;
+            string catName = EditCategoryText?.Trim() ?? string.Empty;
+
+            if (!string.IsNullOrEmpty(catName))
+            {
+                var existingCat = db.Categories
+                    .AsEnumerable()
+                    .FirstOrDefault(c => string.Equals(c.Name, catName, StringComparison.OrdinalIgnoreCase));
+
+                if (existingCat != null)
+                {
+                    resolvedCategoryId = existingCat.Id;
+                }
+                else
+                {
+                    int catCount = db.Categories.Count();
+                    var newCat = new Category
+                    {
+                        Name = catName,
+                        ColorHex = ColorPalette[catCount % ColorPalette.Count]
+                    };
+                    db.Categories.Add(newCat);
+                    db.SaveChanges();
+                    resolvedCategoryId = newCat.Id;
+                }
+            }
+
             if (IsEditingExisting && SelectedTask != null)
             {
                 var task = db.Tasks.Find(SelectedTask.Id);
@@ -248,12 +277,8 @@ public partial class MainViewModel : ObservableObject
                     task.Title = EditTitle.Trim();
                     task.Description = EditDescription?.Trim();
                     task.Priority = EditPriority;
-                    task.Status = EditStatus;
                     task.Deadline = EditDeadline;
-                    task.CategoryId = EditCategory?.Id;
-                    task.CompletedAt = EditStatus == TodoStatus.Completed
-                        ? (task.CompletedAt ?? DateTime.Now)
-                        : null;
+                    task.CategoryId = resolvedCategoryId;
                     db.SaveChanges();
                 }
             }
@@ -264,11 +289,10 @@ public partial class MainViewModel : ObservableObject
                     Title = EditTitle.Trim(),
                     Description = EditDescription?.Trim(),
                     Priority = EditPriority,
-                    Status = EditStatus,
+                    Status = TodoStatus.Planned,
                     Deadline = EditDeadline,
-                    CategoryId = EditCategory?.Id,
-                    CreatedAt = DateTime.Now,
-                    CompletedAt = EditStatus == TodoStatus.Completed ? DateTime.Now : null
+                    CategoryId = resolvedCategoryId,
+                    CreatedAt = DateTime.Now
                 });
                 db.SaveChanges();
             }
@@ -278,7 +302,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Ошибка при сохранении задачи:\n{ex.Message}",
+            MessageBox.Show($"Ошибка при сохранении задачи в базу данных:\n{ex.Message}",
                 "Ошибка БД", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -308,7 +332,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Ошибка при удалении:\n{ex.Message}",
+            MessageBox.Show($"Ошибка при удалении задачи:\n{ex.Message}",
                 "Ошибка БД", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -344,7 +368,7 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    // --- Управление категориями ---
+    // --- Управление категориями (с сохранением в SQLite) ---
 
     [RelayCommand]
     private void AddCategory()
@@ -364,6 +388,7 @@ public partial class MainViewModel : ObservableObject
                 ColorHex = CategoryColorInput
             });
             db.SaveChanges();
+
             CategoryNameInput = string.Empty;
             SelectedCategoryItem = null;
             LoadData();
@@ -388,6 +413,9 @@ public partial class MainViewModel : ObservableObject
                 cat.Name = CategoryNameInput.Trim();
                 cat.ColorHex = CategoryColorInput;
                 db.SaveChanges();
+
+                if (SelectedFilterCategory?.Id == cat.Id)
+                    CurrentHeader = cat.Name;
             }
             LoadData();
         }
@@ -419,6 +447,7 @@ public partial class MainViewModel : ObservableObject
                 db.Categories.Remove(cat);
                 db.SaveChanges();
             }
+
             CategoryNameInput = string.Empty;
             SelectedCategoryItem = null;
             LoadData();
@@ -427,45 +456,5 @@ public partial class MainViewModel : ObservableObject
         {
             MessageBox.Show($"Ошибка удаления категории:\n{ex.Message}", "Ошибка БД", MessageBoxButton.OK, MessageBoxImage.Error);
         }
-    }
-
-    // --- Экспорт в CSV ---
-
-    [RelayCommand]
-    private void ExportToCsv()
-    {
-        var dialog = new SaveFileDialog
-        {
-            Filter = "CSV файлы (*.csv)|*.csv",
-            FileName = $"Tasks_{DateTime.Now:yyyyMMdd_HHmm}.csv"
-        };
-
-        if (dialog.ShowDialog() != true) return;
-
-        try
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine("Наименование;Описание;Категория;Приоритет;Статус;Дедлайн;Дата завершения");
-
-            foreach (var t in FilteredTasks)
-            {
-                sb.AppendLine($"{EscapeCsv(t.Title)};{EscapeCsv(t.Description ?? "")};{EscapeCsv(t.Category?.Name ?? "Без категории")};{t.Priority};{t.Status};{t.Deadline?.ToString("dd.MM.yyyy") ?? ""};{t.CompletedAt?.ToString("dd.MM.yyyy HH:mm") ?? ""}");
-            }
-
-            File.WriteAllText(dialog.FileName, sb.ToString(), new UTF8Encoding(true));
-            MessageBox.Show("Список задач успешно сохранён в CSV.", "Готово",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Ошибка при экспорте:\n{ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
-
-    private static string EscapeCsv(string value)
-    {
-        if (value.Contains(';') || value.Contains('"') || value.Contains('\n'))
-            return $"\"{value.Replace("\"", "\"\"")}\"";
-        return value;
     }
 }

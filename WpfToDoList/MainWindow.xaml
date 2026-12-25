@@ -152,22 +152,17 @@
         <!-- ==================== ЛЕВАЯ БОКОВАЯ ПАНЕЛЬ ==================== -->
         <Border Grid.Column="0" Background="White" BorderBrush="#E5E7EB" BorderThickness="0,0,1,0" Padding="14,18">
             <DockPanel LastChildFill="True">
-                <!-- Заголовок приложения -->
                 <StackPanel DockPanel.Dock="Top" Margin="8,0,0,18">
                     <TextBlock Text="Мои задачи" FontSize="20" FontWeight="Bold" Foreground="#111827"/>
                     <TextBlock Text="Личный планировщик" FontSize="12" Foreground="#6B7280" Margin="0,2,0,0"/>
                 </StackPanel>
 
-                <!-- Нижние действия -->
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
                     <Separator Background="#F3F4F6" Margin="0,0,0,10"/>
                     <Button Content="⚙  Настроить категории" Style="{StaticResource NavButtonStyle}"
                             Command="{Binding OpenCategoriesViewCommand}"/>
-                    <Button Content="⤓  Экспорт в CSV" Style="{StaticResource NavButtonStyle}"
-                            Command="{Binding ExportToCsvCommand}"/>
                 </StackPanel>
 
-                <!-- Навигация и список категорий -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="ОБЗОР" FontSize="11" FontWeight="Bold" Foreground="#9CA3AF" Margin="12,0,0,6"/>
@@ -228,14 +223,9 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- Заголовок раздела + кнопка Новая задача -->
-                <DockPanel Grid.Row="0" Margin="0,0,0,14">
-                    <TextBlock Text="{Binding CurrentHeader}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <Button Content="+ Новая задача" Style="{StaticResource PrimaryButtonStyle}"
-                            Command="{Binding PrepareNewTaskCommand}" HorizontalAlignment="Right"/>
-                </DockPanel>
+                <TextBlock Grid.Row="0" Text="{Binding CurrentHeader}" FontSize="22" FontWeight="Bold"
+                           VerticalAlignment="Center" Margin="0,0,0,14"/>
 
-                <!-- Поиск и Сортировка -->
                 <Grid Grid.Row="1" Margin="0,0,0,14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -243,7 +233,6 @@
                         <ColumnDefinition Width="185"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Поле поиска с подсказкой -->
                     <Grid Grid.Column="0">
                         <TextBox x:Name="SearchBox" Height="36" Background="White"
                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
@@ -308,13 +297,11 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Быстрое выполнение -->
                                 <CheckBox Grid.Column="0" IsChecked="{Binding IsCompleted, Mode=OneWay}"
                                           Command="{Binding DataContext.ToggleTaskCompletedCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                           CommandParameter="{Binding}"
                                           VerticalAlignment="Top" Margin="0,3,12,0"/>
 
-                                <!-- Текст и теги задачи -->
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold" TextWrapping="Wrap">
                                         <TextBlock.Style>
@@ -334,7 +321,6 @@
                                                TextTrimming="CharacterEllipsis" MaxHeight="20" Margin="0,3,0,0"
                                                Visibility="{Binding Description, Converter={StaticResource NullOrEmptyToVisibility}}"/>
 
-                                    <!-- Нижняя строка карточки: Категория, Приоритет, Дедлайн -->
                                     <WrapPanel Margin="0,8,0,0">
                                         <Border Background="#F3F4F6" CornerRadius="6" Padding="7,3" Margin="0,0,8,0">
                                             <StackPanel Orientation="Horizontal">
@@ -364,7 +350,7 @@
                 </ListBox>
             </Grid>
 
-            <!-- Правая панель: Редактор / Карточка задачи -->
+            <!-- Правая панель: Создание / Редактирование задачи -->
             <Border Grid.Column="2" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="18">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
@@ -390,8 +376,13 @@
                                  VerticalContentAlignment="Top" Padding="10,8"
                                  VerticalScrollBarVisibility="Auto" Margin="0,0,0,12"/>
 
-                        <TextBlock Text="Категория" FontSize="12.5" FontWeight="SemiBold" Foreground="#4B5563" Margin="0,0,0,5"/>
-                        <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding EditCategory}" Height="36" Margin="0,0,0,12">
+                        <TextBlock Text="Категория (выберите или введите свою)" FontSize="12.5" FontWeight="SemiBold" Foreground="#4B5563" Margin="0,0,0,5"/>
+                        <ComboBox ItemsSource="{Binding Categories}"
+                                  SelectedItem="{Binding EditCategory}"
+                                  Text="{Binding EditCategoryText, UpdateSourceTrigger=PropertyChanged}"
+                                  IsEditable="True"
+                                  TextSearch.TextPath="Name"
+                                  Height="36" VerticalContentAlignment="Center" Margin="0,0,0,12">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal">
@@ -403,35 +394,14 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
 
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Приоритет" FontSize="12.5" FontWeight="SemiBold" Foreground="#4B5563" Margin="0,0,0,5"/>
-                                <ComboBox ItemsSource="{Binding Priorities}" SelectedItem="{Binding EditPriority}" Height="36">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding Converter={StaticResource EnumToRussian}}"/>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Статус" FontSize="12.5" FontWeight="SemiBold" Foreground="#4B5563" Margin="0,0,0,5"/>
-                                <ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding EditStatus}" Height="36">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding Converter={StaticResource EnumToRussian}}"/>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </StackPanel>
-                        </Grid>
+                        <TextBlock Text="Приоритет" FontSize="12.5" FontWeight="SemiBold" Foreground="#4B5563" Margin="0,0,0,5"/>
+                        <ComboBox ItemsSource="{Binding Priorities}" SelectedItem="{Binding EditPriority}" Height="36" Margin="0,0,0,12">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={StaticResource EnumToRussian}}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
 
                         <TextBlock Text="Дедлайн" FontSize="12.5" FontWeight="SemiBold" Foreground="#4B5563" Margin="0,0,0,5"/>
                         <DatePicker SelectedDate="{Binding EditDeadline}" Height="36" VerticalContentAlignment="Center" Margin="0,0,0,18"/>
@@ -439,10 +409,10 @@
                         <Button Content="Сохранить задачу" Style="{StaticResource PrimaryButtonStyle}"
                                 Command="{Binding SaveTaskCommand}" Margin="0,0,0,8"/>
 
-                        <Button Content="Удалить задачу" 
-                                Command="{Binding DeleteTaskCommand}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource DangerButtonStyle}">
+                        <!-- Кнопки «Отмена» и «Удалить» появляются только при редактировании существующей задачи -->
+                        <Grid>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsEditingExisting}" Value="True">
@@ -450,8 +420,18 @@
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </Button.Style>
-                        </Button>
+                            </Grid.Style>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" Content="Отмена" Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding PrepareNewTaskCommand}"/>
+                            <Button Grid.Column="2" Content="Удалить" Style="{StaticResource DangerButtonStyle}"
+                                    Command="{Binding DeleteTaskCommand}"/>
+                        </Grid>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -488,7 +468,6 @@
                     <ColumnDefinition Width="360"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Список существующих категорий (без HEX-кодов) -->
                 <Border Grid.Column="0" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="12">
                     <ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategoryItem}"
                              BorderThickness="0" Background="Transparent">
@@ -504,7 +483,6 @@
                     </ListBox>
                 </Border>
 
-                <!-- Форма категории с палитрой цветов -->
                 <Border Grid.Column="2" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="18" VerticalAlignment="Top">
                     <StackPanel>
                         <TextBlock Text="Параметры категории" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
