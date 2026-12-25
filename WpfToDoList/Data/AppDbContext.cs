@@ -16,6 +16,13 @@ public class AppDbContext : DbContext
     public DbSet<TaskItem> Tasks => Set<TaskItem>(); 
     public DbSet<Category> Categories => Set<Category>();
 
+    public AppDbContext ()
+    {
+
+    }
+
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         optionsBuilder.UseSqlite($"Data Source={DbPath}");
